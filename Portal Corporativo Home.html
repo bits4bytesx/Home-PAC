@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Portal Tecnológico Corporativo</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES DE DISEÑO Y PALETA CORPORATIVA (MODO OSCURO Y MODO CLARO)
+           100% autocontenido, sin dependencias externas para funcionar offline/local.
+           ========================================================================== */
+        :root {
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+            --header-height: 68px;
+            --sidebar-width: 270px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Tema Oscuro Tecnológico (Por defecto) */
+        [data-theme="dark"] {
+            --bg-body: #090e1a;
+            --bg-surface: #111827;
+            --bg-surface-elevated: #1a2336;
+            --bg-glass: rgba(17, 24, 39, 0.85);
+            --border-color: rgba(148, 163, 184, 0.14);
+            --border-hover: rgba(56, 189, 248, 0.45);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-primary: #0ea5e9;
+            --accent-secondary: #0284c7;
+            --accent-glow: rgba(14, 165, 233, 0.18);
+            --accent-gradient: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+            --shadow-glow: 0 0 20px rgba(14, 165, 233, 0.15);
+            --grid-line: rgba(56, 189, 248, 0.04);
+        }
+
+        /* Tema Claro Corporativo */
+        [data-theme="light"] {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-surface-elevated: #f8fafc;
+            --bg-glass: rgba(255, 255, 255, 0.88);
+            --border-color: rgba(15, 23, 42, 0.1);
+            --border-hover: rgba(2, 132, 199, 0.45);
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            --accent-primary: #0284c7;
+            --accent-secondary: #0369a1;
+            --accent-glow: rgba(2, 132, 199, 0.12);
+            --accent-gradient: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            --shadow-glow: 0 0 20px rgba(2, 132, 199, 0.1);
+            --grid-line: rgba(2, 132, 199, 0.04);
+        }
+
+        /* ==========================================================================
+           RESET Y ESTILOS BASE
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(var(--header-height) + 24px);
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            background-image: 
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        /* ==========================================================================
+           1. CABECERO FIJO (STICKY HEADER)
+           ========================================================================== */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: var(--bg-glass);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.25rem;
+            gap: 1rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: fit-content;
+        }
+
+        .menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .menu-toggle:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            cursor: pointer;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-text-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .brand-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+            border: 1px solid rgba(14, 165, 233, 0.25);
+        }
+
+        .brand-subtitle {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Menú de navegación persistente en el cabecero */
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--bg-surface);
+            padding: 0.3rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .header-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-pill {
+            padding: 0.42rem 0.8rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .nav-pill:hover {
+            color: var(--text-primary);
+            background: var(--bg-surface-elevated);
+        }
+
+        .nav-pill.active {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
+        }
+
+        /* Controles derechos del cabecero */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 0.75rem;
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 195px;
+            height: 38px;
+            padding: 0 2rem 0 2.25rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            width: 235px;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 0.5rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: none;
+            padding: 0.2rem;
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .search-clear.visible {
+            display: block;
+        }
+
+        .clock-widget {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            padding: 0.25rem 0.65rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            min-width: 112px;
+        }
+
+        .clock-time {
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            line-height: 1.15;
+        }
+
+        .clock-date {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            text-transform: capitalize;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            background: var(--bg-surface-elevated);
+        }
+
+        /* ==========================================================================
+           2. LAYOUT PRINCIPAL Y BARRA LATERAL IZQUIERDA (SIDEBAR)
+           ========================================================================== */
+        .app-layout {
+            display: flex;
+            padding-top: var(--header-height);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            padding: 1.25rem 0.9rem;
+            overflow-y: auto;
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            top: var(--header-height);
+            background: rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(3px);
+            z-index: 850;
+        }
+
+        .sidebar-backdrop.active {
+            display: block;
+        }
+
+        .sidebar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .sidebar-heading {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            padding: 0 0.65rem 0.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-count {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            background: var(--bg-surface-elevated);
+            padding: 0.1rem 0.45rem;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.58rem 0.7rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .sidebar-link-main {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .sidebar-icon-wrap {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .sidebar-link:hover {
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+            transform: translateX(2px);
+        }
+
+        .sidebar-link:hover .sidebar-icon-wrap {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .external-arrow {
+            width: 14px;
+            height: 14px;
+            opacity: 0.45;
+            transition: var(--transition);
+        }
+
+        .sidebar-link:hover .external-arrow {
+            opacity: 1;
+            color: var(--accent-primary);
+            transform: translate(1px, -1px);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 0.85rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-color);
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* ==========================================================================
+           3. ÁREA PRINCIPAL DE CONTENIDO
+           ========================================================================== */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 1.75rem 2rem 3rem;
+            max-width: 1480px;
+            width: 100%;
+        }
+
+        /* Hero Banner Tecnológico Compacto */
+        .hero-banner {
+            position: relative;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .hero-banner::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-gradient);
+        }
+
+        .hero-info {
+            max-width: 680px;
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.45rem;
+        }
+
+        .hero-desc {
+            font-size: 0.94rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            color: #ffffff;
+            font-size: 0.86rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.42);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.1rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            font-size: 0.86rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Barra de búsqueda móvil */
+        .mobile-search-bar {
+            display: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-search-bar .search-input {
+            width: 100%;
+        }
+
+        /* Secciones de contenido */
+        .portal-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .portal-section.hidden-by-filter {
+            display: none;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .section-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(14, 165, 233, 0.25);
+        }
+
+        .section-title {
+            font-size: 1.18rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .section-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        /* Grid de Tarjetas */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .resource-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-md), var(--shadow-glow);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .card-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            background: var(--bg-surface-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-body {
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+            color: var(--text-primary);
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.48;
+        }
+
+        .card-url-preview {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.55rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .card-launch-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            font-size: 0.83rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .resource-card:hover .card-launch-btn {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        .card-action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .card-action-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .card-action-btn.delete-btn:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        /* ==========================================================================
+           4. SECCIÓN DE NOTAS RÁPIDAS (COMPOSITOR Y TARJETAS DE NOTAS)
+           ========================================================================== */
+        .note-composer {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin-bottom: 1.4rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .note-composer:focus-within {
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-md), var(--shadow-glow);
+        }
+
+        .note-composer-top {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .note-input-title {
+            width: 100%;
+            padding: 0.55rem 0.8rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            font-size: 0.94rem;
+            font-weight: 600;
+        }
+
+        .note-input-title:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .note-select-tag {
+            padding: 0.55rem 0.75rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .note-select-tag:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .color-swatches {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.55rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-color);
+        }
+
+        .color-swatch {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.12);
+        }
+
+        .color-swatch.selected {
+            border-color: var(--text-primary);
+            transform: scale(1.15);
+        }
+
+        .note-textarea {
+            width: 100%;
+            min-height: 92px;
+            resize: vertical;
+            padding: 0.7rem 0.85rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            font-size: 0.89rem;
+            line-height: 1.52;
+            margin-bottom: 0.85rem;
+        }
+
+        .note-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .note-composer-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .note-shortcut-hint {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .kbd-badge {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            padding: 0.12rem 0.4rem;
+            border-radius: 5px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .note-composer-buttons {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        /* Tarjetas de Notas */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .note-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-top-width: 4px;
+            border-radius: var(--radius-md);
+            padding: 1.15rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.85rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .note-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .note-card.pinned {
+            box-shadow: var(--shadow-md), var(--shadow-glow);
+        }
+
+        .note-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .note-card-badges {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .note-pinned-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.16rem 0.5rem;
+            border-radius: 999px;
+            background: var(--accent-glow);
+            color: var(--accent-primary);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+        }
+
+        .note-card-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.35rem;
+            word-break: break-word;
+        }
+
+        .note-card-content {
+            font-size: 0.87rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .note-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .note-timestamp {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .note-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .note-action-btn {
+            width: 31px;
+            height: 31px;
+            border-radius: 7px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .note-action-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .note-action-btn.pin-active {
+            background: var(--accent-glow);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .note-action-btn.delete-note-btn:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .notes-empty-placeholder {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 2rem 1rem;
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        /* Estado vacío en búsqueda global */
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 3.5rem 1.5rem;
+            background: var(--bg-surface);
+            border: 1px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+        }
+
+        .empty-state.visible {
+            display: block;
+        }
+
+        /* ==========================================================================
+           MODAL PARA AGREGAR ENLACE PERSONALIZADO
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 2000;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 460px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            animation: modalPop 0.2s ease-out;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.65rem;
+            margin-top: 1.35rem;
+        }
+
+        /* Notificación Toast (Sin alert()) */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--accent-primary);
+            box-shadow: var(--shadow-md);
+            padding: 0.75rem 1.15rem;
+            border-radius: var(--radius-md);
+            font-size: 0.86rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            z-index: 3000;
+            transform: translateY(120%);
+            opacity: 0;
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ==========================================================================
+           DISEÑO RESPONSIVO (TABLET Y MÓVIL)
+           ========================================================================== */
+        @media (max-width: 1180px) {
+            .clock-widget {
+                display: none;
+            }
+            .search-input {
+                width: 165px;
+            }
+            .search-input:focus {
+                width: 195px;
+            }
+        }
+
+        @media (max-width: 960px) {
+            .menu-toggle {
+                display: flex;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                box-shadow: var(--shadow-md);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1.25rem 1.25rem 2.5rem;
+            }
+
+            .header-nav {
+                display: none;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .note-composer-top {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app-header {
+                padding: 0 0.9rem;
+            }
+
+            .header-right .search-box {
+                display: none;
+            }
+
+            .mobile-search-bar {
+                display: block;
+            }
+
+            .hero-banner {
+                padding: 1.35rem;
+            }
+
+            .hero-title {
+                font-size: 1.35rem;
+            }
+
+            .cards-grid,
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         CABECERO FIJO TECNOLÓGICO (STICKY HEADER)
+         ====================================================================== -->
+    <header class="app-header">
+        <div class="header-left">
+            <button class="menu-toggle" id="sidebarToggle" aria-label="Abrir menú lateral" title="Menú lateral">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <a href="#top" class="brand-logo" id="logoHomeBtn">
+                <div class="brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-text-group">
+                    <div class="brand-title">
+                        Home <span class="brand-badge">Hub v2.0</span>
+                    </div>
+                    <span class="brand-subtitle">Portal de Acceso Corporativo</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Menú persistente en el cabecero para moverse entre secciones -->
+        <nav class="header-nav" aria-label="Navegación de secciones">
+            <button class="nav-pill active" data-filter="all">Todos</button>
+            <button class="nav-pill" data-filter="ai">Inteligencia Artificial</button>
+            <button class="nav-pill" data-filter="email">Correo Electrónico</button>
+            <button class="nav-pill" data-filter="social">Redes Sociales</button>
+            <button class="nav-pill" data-filter="resources">Recursos</button>
+            <button class="nav-pill" data-filter="notes">Notas</button>
+        </nav>
+
+        <div class="header-right">
+            <!-- Búsqueda rápida en tiempo real -->
+            <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="desktopSearch" class="search-input" placeholder="Buscar enlaces o notas..." aria-label="Buscar enlaces o notas">
+                <button class="search-clear" id="desktopSearchClear" title="Limpiar búsqueda">&times;</button>
+            </div>
+
+            <!-- Reloj y fecha digital en tiempo real -->
+            <div class="clock-widget" title="Hora y fecha local">
+                <span class="clock-time" id="clockTime">00:00:00</span>
+                <span class="clock-date" id="clockDate">Cargando...</span>
+            </div>
+
+            <!-- Botón de cambio de tema (Oscuro / Claro) -->
+            <button class="icon-btn" id="themeToggle" aria-label="Cambiar tema visual" title="Alternar modo Claro / Oscuro">
+                <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg id="themeIconMoon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         CONTENEDOR PRINCIPAL CON MENÚ LATERAL IZQUIERDO
+         ====================================================================== -->
+    <div class="app-layout" id="top">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- MENÚ LATERAL IZQUIERDO (SIDEBAR) -->
+        <aside class="sidebar" id="sidebar" aria-label="Accesos directos laterales">
+            
+            <!-- Categoría 1: Redes Sociales -->
+            <div class="sidebar-group">
+                <div class="sidebar-heading">
+                    <span>Redes Sociales</span>
+                    <span class="sidebar-count">4</span>
+                </div>
+                <div id="sidebarSocialList"></div>
+            </div>
+
+            <!-- Categoría 2: Inteligencia Artificial -->
+            <div class="sidebar-group">
+                <div class="sidebar-heading">
+                    <span>Inteligencia Artificial</span>
+                    <span class="sidebar-count">4</span>
+                </div>
+                <div id="sidebarAiList"></div>
+            </div>
+
+            <!-- Categoría 3: Correo Electrónico -->
+            <div class="sidebar-group">
+                <div class="sidebar-heading">
+                    <span>Correo Electrónico</span>
+                    <span class="sidebar-count">3</span>
+                </div>
+                <div id="sidebarEmailList"></div>
+            </div>
+
+            <!-- Categoría 4: Productividad / Notas Rápidas -->
+            <div class="sidebar-group">
+                <div class="sidebar-heading">
+                    <span>Productividad</span>
+                    <span class="sidebar-count" id="sidebarNotesCount">0</span>
+                </div>
+                <button type="button" class="sidebar-link" id="sidebarNotesLink" title="Ir a la sección de Notas Rápidas">
+                    <span class="sidebar-link-main">
+                        <span class="sidebar-icon-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                        </span>
+                        <span>Notas Rápidas</span>
+                    </span>
+                    <svg class="external-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Indicador de estado offline/local -->
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span>Portal Local Activo</span>
+                </div>
+                <p>Archivo autocontenido compatible con Chrome y Edge en Windows y Android.</p>
+            </div>
+        </aside>
+
+        <!-- ÁREA PRINCIPAL DE CONTENIDO -->
+        <main class="main-content">
+            
+            <!-- Buscador móvil -->
+            <div class="mobile-search-bar">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="mobileSearch" class="search-input" placeholder="Filtrar herramientas, enlaces o notas...">
+                </div>
+            </div>
+
+            <!-- Hero Banner Corporativo -->
+            <section class="hero-banner">
+                <div class="hero-info">
+                    <div class="hero-kicker">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                        Centro de Operaciones Digitales
+                    </div>
+                    <h1 class="hero-title">Bienvenido a tu Portal Ejecutivo</h1>
+                    <p class="hero-desc">
+                        Accede de forma centralizada a plataformas de Inteligencia Artificial, Correo Electrónico, Redes Sociales, recursos de consulta y notas rápidas. Todos los enlaces se abren automáticamente en una pestaña nueva.
+                    </p>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn-primary" id="openAddModalBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Agregar Enlace
+                    </button>
+                    <button class="btn-secondary" id="quickJumpNotesBtn" title="Ir a capturar una nota rápida">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                        Nueva Nota
+                    </button>
+                    <button class="btn-secondary" id="resetDefaultsBtn" title="Restaurar enlaces predeterminados">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                        Restaurar
+                    </button>
+                </div>
+            </section>
+
+            <!-- Mensaje cuando no hay resultados de búsqueda -->
+            <div class="empty-state" id="emptySearchState">
+                <h3 style="margin-bottom: 0.4rem;">No se encontraron coincidencias</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+                    Intenta con otro término de búsqueda o limpia el filtro actual.
+                </p>
+                <button class="btn-secondary" id="clearAllFiltersBtn">Mostrar todo el portal</button>
+            </div>
+
+            <!-- SECCIÓN 1: INTELIGENCIA ARTIFICIAL -->
+            <section class="portal-section" id="section-ai" data-category="ai">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <div class="section-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                                <rect x="9" y="9" width="6" height="6"></rect>
+                                <line x1="9" y1="1" x2="9" y2="4"></line>
+                                <line x1="15" y1="1" x2="15" y2="4"></line>
+                                <line x1="9" y1="20" x2="9" y2="23"></line>
+                                <line x1="15" y1="20" x2="15" y2="23"></line>
+                                <line x1="20" y1="9" x2="23" y2="9"></line>
+                                <line x1="20" y1="14" x2="23" y2="14"></line>
+                                <line x1="1" y1="9" x2="4" y2="9"></line>
+                                <line x1="1" y1="14" x2="4" y2="14"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="section-title">Inteligencia Artificial</h2>
+                            <p class="section-subtitle">Asistentes cognitivos, análisis documental y generación asistida</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid" id="grid-ai"></div>
+            </section>
+
+            <!-- SECCIÓN 2: CORREO ELECTRÓNICO -->
+            <section class="portal-section" id="section-email" data-category="email">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <div class="section-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="section-title">Correo Electrónico</h2>
+                            <p class="section-subtitle">Clientes web de mensajería corporativa y personal</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid" id="grid-email"></div>
+            </section>
+
+            <!-- SECCIÓN 3: REDES SOCIALES -->
+            <section class="portal-section" id="section-social" data-category="social">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <div class="section-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="section-title">Redes Sociales</h2>
+                            <p class="section-subtitle">Canales oficiales de comunicación, posicionamiento y networking</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid" id="grid-social"></div>
+            </section>
+
+            <!-- SECCIÓN 4: RECURSOS PERSONALIZADOS -->
+            <section class="portal-section" id="section-resources" data-category="resources">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <div class="section-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="section-title">Recursos y Enlaces Internos</h2>
+                            <p class="section-subtitle">Material de consulta y accesos directos guardados en este navegador</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="cards-grid" id="grid-resources"></div>
+            </section>
+
+            <!-- SECCIÓN 5: NOTAS RÁPIDAS -->
+            <section class="portal-section" id="section-notes" data-category="notes">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <div class="section-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="section-title">Notas</h2>
+                            <p class="section-subtitle">Captura apuntes ejecutivos, recordatorios e ideas con almacenamiento local automático</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compositor de Notas -->
+                <form class="note-composer" id="noteComposerForm">
+                    <div class="note-composer-top">
+                        <input type="text" id="noteTitleInput" class="note-input-title" placeholder="Título de la nota (ej. Seguimiento de arquitectura TI)...">
+                        
+                        <select id="noteTagSelect" class="note-select-tag" aria-label="Etiqueta de la nota">
+                            <option value="General">General</option>
+                            <option value="Gobernanza / TI">Gobernanza / TI</option>
+                            <option value="Recordatorio">Recordatorio</option>
+                            <option value="Idea">Idea</option>
+                        </select>
+
+                        <div class="color-swatches" id="noteColorSwatches" role="radiogroup" aria-label="Color de acento de la nota">
+                            <button type="button" class="color-swatch selected" data-color="#0ea5e9" style="background:#0ea5e9;" title="Azul Tecnológico"></button>
+                            <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981;" title="Verde Esmeralda"></button>
+                            <button type="button" class="color-swatch" data-color="#f59e0b" style="background:#f59e0b;" title="Ámbar Ejecutivo"></button>
+                            <button type="button" class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6;" title="Violeta Innovación"></button>
+                            <button type="button" class="color-swatch" data-color="#f43f5e" style="background:#f43f5e;" title="Coral Prioritario"></button>
+                        </div>
+                    </div>
+
+                    <textarea id="noteContentInput" class="note-textarea" placeholder="Escribe aquí el contenido de tu nota, acuerdos de reunión, prompts o pendientes..."></textarea>
+
+                    <div class="note-composer-footer">
+                        <span class="note-shortcut-hint">
+                            Atajo rápido: <span class="kbd-badge">Ctrl + Enter</span> para guardar
+                        </span>
+                        <div class="note-composer-buttons">
+                            <button type="button" class="btn-secondary" id="cancelEditNoteBtn" style="display:none;">Cancelar edición</button>
+                            <button type="submit" class="btn-primary" id="saveNoteBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                    <polyline points="7 3 7 8 15 8"></polyline>
+                                </svg>
+                                <span id="saveNoteBtnText">Guardar Nota</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Cuadrícula de Notas Guardadas -->
+                <div class="notes-grid" id="grid-notes"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ======================================================================
+         MODAL PARA AGREGAR NUEVO ENLACE PERSONALIZADO
+         ====================================================================== -->
+    <div class="modal-overlay" id="addResourceModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Agregar Nuevo Acceso Directo</h3>
+                <button class="icon-btn" id="closeModalBtn" aria-label="Cerrar ventana">&times;</button>
+            </div>
+            <form id="addResourceForm">
+                <div class="form-group">
+                    <label class="form-label" for="resTitle">Nombre del Recurso *</label>
+                    <input type="text" id="resTitle" class="form-control" placeholder="Ej. Intranet Corporativa" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="resUrl">Dirección URL *</label>
+                    <input type="url" id="resUrl" class="form-control" placeholder="https://ejemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="resCategory">Categoría</label>
+                    <select id="resCategory" class="form-control">
+                        <option value="resources">Recursos y Enlaces Internos</option>
+                        <option value="ai">Inteligencia Artificial</option>
+                        <option value="email">Correo Electrónico</option>
+                        <option value="social">Redes Sociales</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="resDesc">Descripción breve</label>
+                    <input type="text" id="resDesc" class="form-control" placeholder="Ej. Manuales operativos y documentación interna">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelModalBtn">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Enlace</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+    <div class="toast" id="toastNotification" role="status" aria-live="polite">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toastMessage">Acción completada</span>
+    </div>
+
+    <!-- ======================================================================
+         LÓGICA JAVASCRIPT AUTOCONTENIDA
+         ====================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ------------------------------------------------------------------
+               1. DEFINICIÓN DE ICONOS VECTORIALES SVG PROFESIONALES
+               ------------------------------------------------------------------ */
+            const ICONS = {
+                instagram: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4405F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>`,
+                facebook: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1877F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>`,
+                tiktok: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>`,
+                linkedin: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A66C2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>`,
+                chatgpt: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10A37F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 3.8 2.8A4 4 0 0 1 20 8.5a4 4 0 0 1-1.5 6.8A4 4 0 0 1 12 21a4 4 0 0 1-6.5-5.7A4 4 0 0 1 4 8.5a4 4 0 0 1 4.2-3.7A4 4 0 0 1 12 2z"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
+                gemini: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4285F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"></path></svg>`,
+                notebooklm: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><line x1="9" y1="7" x2="15" y2="7"></line><line x1="9" y1="11" x2="15" y2="11"></line></svg>`,
+                claude: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="7" x2="12" y2="17"></line><line x1="7.5" y1="9.5" x2="16.5" y2="14.5"></line><line x1="16.5" y1="9.5" x2="7.5" y2="14.5"></line></svg>`,
+                gmail: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA4335" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>`,
+                yahoo: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#720E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 5 12 13 19 5"></polyline><line x1="12" y1="13" x2="12" y2="20"></line></svg>`,
+                hotmail: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0078D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 8l9 6 9-6"></path></svg>`,
+                resource: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
+            };
+
+            const EXTERNAL_ICON = `<svg class="external-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`;
+
+            /* ------------------------------------------------------------------
+               2. CATÁLOGO BASE DE PLATAFORMAS SOLICITADAS
+               ------------------------------------------------------------------ */
+            const DEFAULT_ITEMS = [
+                // Inteligencia Artificial
+                { id: 'ai-chatgpt', title: 'ChatGPT', category: 'ai', tag: 'IA Generativa', icon: 'chatgpt', url: 'https://chatgpt.com', desc: 'Asistente conversacional de OpenAI para redacción, análisis de datos y programación.' },
+                { id: 'ai-gemini', title: 'Gemini', category: 'ai', tag: 'Google AI', icon: 'gemini', url: 'https://gemini.google.com', desc: 'Modelo multimodal de Google integrado para investigación, síntesis y productividad.' },
+                { id: 'ai-notebooklm', title: 'NotebookLM', category: 'ai', tag: 'Investigación', icon: 'notebooklm', url: 'https://notebooklm.google.com', desc: 'Cuaderno inteligente de consulta fundamentado en tus propios documentos y fuentes.' },
+                { id: 'ai-claude', title: 'Claude', category: 'ai', tag: 'Anthropic AI', icon: 'claude', url: 'https://claude.ai', desc: 'Asistente de IA especializado en razonamiento profundo, análisis extenso y código.' },
+
+                // Correo Electrónico
+                { id: 'mail-gmail', title: 'Gmail', category: 'email', tag: 'Google Workspace', icon: 'gmail', url: 'https://mail.google.com', desc: 'Servicio de correo electrónico corporativo y personal con búsqueda avanzada.' },
+                { id: 'mail-yahoo', title: 'Yahoo Mail', category: 'email', tag: 'Webmail', icon: 'yahoo', url: 'https://mail.yahoo.com', desc: 'Acceso directo a bandeja de entrada, calendario y gestión de mensajes Yahoo.' },
+                { id: 'mail-hotmail', title: 'Hotmail / Outlook', category: 'email', tag: 'Microsoft 365', icon: 'hotmail', url: 'https://outlook.live.com', desc: 'Plataforma de correo electrónico Outlook y Hotmail de Microsoft.' },
+
+                // Redes Sociales
+                { id: 'soc-instagram', title: 'Instagram', category: 'social', tag: 'Visual & Marca', icon: 'instagram', url: 'https://www.instagram.com', desc: 'Red visual para comunicación de marca, historias y contenido multimedia.' },
+                { id: 'soc-facebook', title: 'Facebook', category: 'social', tag: 'Comunidad', icon: 'facebook', url: 'https://www.facebook.com', desc: 'Gestión de páginas corporativas, comunidades y difusión institucional.' },
+                { id: 'soc-tiktok', title: 'TikTok', category: 'social', tag: 'Video Corto', icon: 'tiktok', url: 'https://www.tiktok.com', desc: 'Plataforma de video breve para tendencias digitales y alcance orgánico.' },
+                { id: 'soc-linkedin', title: 'LinkedIn', category: 'social', tag: 'Red Profesional', icon: 'linkedin', url: 'https://www.linkedin.com', desc: 'Networking ejecutivo, talento humano y posicionamiento empresarial B2B.' },
+
+                // Recursos de consulta por defecto
+                { id: 'res-drive', title: 'Google Drive', category: 'resources', tag: 'Almacenamiento', icon: 'resource', url: 'https://drive.google.com', desc: 'Repositorio en la nube para compartir documentos y hojas de cálculo internas.' },
+                { id: 'res-onedrive', title: 'Microsoft OneDrive', category: 'resources', tag: 'Nube Corporativa', icon: 'resource', url: 'https://onedrive.live.com', desc: 'Acceso sincronizado a archivos de Office en Windows y dispositivos móviles.' }
+            ];
+
+            const STORAGE_KEY = 'corporate_portal_custom_items_v1';
+            const NOTES_STORAGE_KEY = 'corporate_portal_notes_v1';
+            const THEME_KEY = 'corporate_portal_theme_v1';
+
+            let customItems = loadCustomItems();
+            let notes = loadNotes();
+            let activeFilter = 'all';
+            let searchQuery = '';
+            let selectedNoteColor = '#0ea5e9';
+            let editingNoteId = null;
+
+            /* ------------------------------------------------------------------
+               3. INICIALIZACIÓN Y GESTIÓN DE ESTADO (ENLACES Y NOTAS)
+               ------------------------------------------------------------------ */
+            function loadCustomItems() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    return saved ? JSON.parse(saved) : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveCustomItems() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(customItems));
+                } catch (e) {
+                    showToast('No se pudo guardar en almacenamiento local');
+                }
+            }
+
+            function loadNotes() {
+                try {
+                    const saved = localStorage.getItem(NOTES_STORAGE_KEY);
+                    return saved ? JSON.parse(saved) : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveNotes() {
+                try {
+                    localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+                } catch (e) {
+                    showToast('No se pudieron guardar las notas localmente');
+                }
+            }
+
+            function getAllItems() {
+                return [...DEFAULT_ITEMS, ...customItems];
+            }
+
+            function formatNoteTimestamp(isoDate) {
+                try {
+                    const d = new Date(isoDate);
+                    return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) +
+                        ' · ' +
+                        d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            /* ------------------------------------------------------------------
+               4. RENDERIZADO DE MENÚ LATERAL, TARJETAS Y NOTAS
+               ------------------------------------------------------------------ */
+            function renderSidebar() {
+                const socialList = document.getElementById('sidebarSocialList');
+                const aiList = document.getElementById('sidebarAiList');
+                const emailList = document.getElementById('sidebarEmailList');
+
+                const allItems = getAllItems();
+
+                const createSidebarLink = (item) => `
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="sidebar-link" title="Abrir ${escapeHtml(item.title)} en nueva ventana">
+                        <span class="sidebar-link-main">
+                            <span class="sidebar-icon-wrap">${ICONS[item.icon] || ICONS.resource}</span>
+                            <span>${escapeHtml(item.title)}</span>
+                        </span>
+                        ${EXTERNAL_ICON}
+                    </a>
+                `;
+
+                socialList.innerHTML = allItems.filter(i => i.category === 'social').map(createSidebarLink).join('');
+                aiList.innerHTML = allItems.filter(i => i.category === 'ai').map(createSidebarLink).join('');
+                emailList.innerHTML = allItems.filter(i => i.category === 'email').map(createSidebarLink).join('');
+
+                // Actualizar contador de notas en barra lateral
+                const sidebarNotesCount = document.getElementById('sidebarNotesCount');
+                if (sidebarNotesCount) {
+                    sidebarNotesCount.textContent = notes.length;
+                }
+            }
+
+            function renderNotes() {
+                const notesGrid = document.getElementById('grid-notes');
+                const q = searchQuery.trim().toLowerCase();
+
+                // Ordenar: notas fijadas primero, luego más recientes
+                const sortedNotes = [...notes].sort((a, b) => {
+                    if (Boolean(a.pinned) !== Boolean(b.pinned)) {
+                        return a.pinned ? -1 : 1;
+                    }
+                    return new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt);
+                });
+
+                const filteredNotes = sortedNotes.filter(note => {
+                    if (!q) return true;
+                    return (
+                        (note.title || '').toLowerCase().includes(q) ||
+                        (note.content || '').toLowerCase().includes(q) ||
+                        (note.tag || '').toLowerCase().includes(q)
+                    );
+                });
+
+                if (filteredNotes.length === 0) {
+                    notesGrid.innerHTML = `
+                        <div class="notes-empty-placeholder">
+                            ${q
+                                ? 'No hay notas que coincidan con tu búsqueda actual.'
+                                : 'Aún no tienes notas guardadas. Usa el formulario superior para capturar tu primera nota ejecutiva.'}
+                        </div>
+                    `;
+                    return filteredNotes.length;
+                }
+
+                notesGrid.innerHTML = filteredNotes.map(note => {
+                    const accentColor = note.color || '#0ea5e9';
+                    const timeLabel = note.updatedAt && note.updatedAt !== note.createdAt
+                        ? `Editada: ${formatNoteTimestamp(note.updatedAt)}`
+                        : formatNoteTimestamp(note.createdAt);
+
+                    return `
+                        <article class="note-card ${note.pinned ? 'pinned' : ''}" style="border-top-color: ${escapeHtml(accentColor)};">
+                            <div>
+                                <div class="note-card-header">
+                                    <div class="note-card-badges">
+                                        <span class="card-tag">${escapeHtml(note.tag || 'General')}</span>
+                                        ${note.pinned ? `<span class="note-pinned-badge">Fijada</span>` : ''}
+                                    </div>
+                                </div>
+                                <h3 class="note-card-title" style="margin-top: 0.55rem;">${escapeHtml(note.title || 'Nota sin título')}</h3>
+                                <div class="note-card-content">${escapeHtml(note.content)}</div>
+                            </div>
+
+                            <div class="note-card-footer">
+                                <span class="note-timestamp">${escapeHtml(timeLabel)}</span>
+                                <div class="note-actions">
+                                    <button type="button" class="note-action-btn pin-note-btn ${note.pinned ? 'pin-active' : ''}" data-id="${note.id}" title="${note.pinned ? 'Desfijar nota' : 'Fijar nota arriba'}">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 17v5"></path>
+                                            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="note-action-btn copy-note-btn" data-id="${note.id}" title="Copiar texto de la nota">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="note-action-btn edit-note-btn" data-id="${note.id}" title="Editar nota">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="note-action-btn delete-note-btn" data-id="${note.id}" title="Eliminar nota">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                return filteredNotes.length;
+            }
+
+            function renderAllSections() {
+                const linkCategories = ['ai', 'email', 'social', 'resources'];
+                const allItems = getAllItems();
+                const q = searchQuery.trim().toLowerCase();
+
+                let totalVisibleSections = 0;
+
+                linkCategories.forEach(cat => {
+                    const sectionEl = document.getElementById(`section-${cat}`);
+                    const gridEl = document.getElementById(`grid-${cat}`);
+
+                    const filtered = allItems.filter(item => {
+                        const matchesCat = item.category === cat;
+                        const matchesQuery = !q ||
+                            item.title.toLowerCase().includes(q) ||
+                            item.desc.toLowerCase().includes(q) ||
+                            item.tag.toLowerCase().includes(q) ||
+                            item.url.toLowerCase().includes(q);
+                        return matchesCat && matchesQuery;
+                    });
+
+                    const isCategorySelected = (activeFilter === 'all' || activeFilter === cat);
+
+                    if (!isCategorySelected || filtered.length === 0) {
+                        sectionEl.classList.add('hidden-by-filter');
+                    } else {
+                        sectionEl.classList.remove('hidden-by-filter');
+                        totalVisibleSections++;
+                    }
+
+                    gridEl.innerHTML = filtered.map(item => `
+                        <article class="resource-card">
+                            <div class="card-top">
+                                <div class="card-icon-box">
+                                    ${ICONS[item.icon] || ICONS.resource}
+                                </div>
+                                <span class="card-tag">${escapeHtml(item.tag)}</span>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">${escapeHtml(item.title)}</h3>
+                                <p class="card-desc">${escapeHtml(item.desc)}</p>
+                                <div class="card-url-preview" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</div>
+                            </div>
+                            <div class="card-footer">
+                                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="card-launch-btn" title="Abrir ${escapeHtml(item.title)} en nueva ventana">
+                                    <span>Abrir enlace</span>
+                                    ${EXTERNAL_ICON}
+                                </a>
+                                <button type="button" class="card-action-btn copy-url-btn" data-url="${escapeHtml(item.url)}" title="Copiar dirección URL">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                </button>
+                                ${item.isCustom ? `
+                                <button type="button" class="card-action-btn delete-btn" data-id="${item.id}" title="Eliminar enlace personalizado">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                </button>` : ''}
+                            </div>
+                        </article>
+                    `).join('');
+                });
+
+                // Renderizar y controlar visibilidad de sección Notas
+                const visibleNotesCount = renderNotes();
+                const notesSectionEl = document.getElementById('section-notes');
+                const isNotesSelected = (activeFilter === 'all' || activeFilter === 'notes');
+
+                if (!isNotesSelected || (q && visibleNotesCount === 0 && activeFilter === 'all')) {
+                    notesSectionEl.classList.add('hidden-by-filter');
+                } else {
+                    notesSectionEl.classList.remove('hidden-by-filter');
+                    totalVisibleSections++;
+                }
+
+                // Estado vacío cuando se busca un término sin coincidencias en ninguna sección
+                const emptyState = document.getElementById('emptySearchState');
+                if (totalVisibleSections === 0) {
+                    emptyState.classList.add('visible');
+                } else {
+                    emptyState.classList.remove('visible');
+                }
+            }
+
+            /* ------------------------------------------------------------------
+               5. LÓGICA DE CAPTURA, EDICIÓN Y GESTIÓN DE NOTAS
+               ------------------------------------------------------------------ */
+            const noteComposerForm = document.getElementById('noteComposerForm');
+            const noteTitleInput = document.getElementById('noteTitleInput');
+            const noteTagSelect = document.getElementById('noteTagSelect');
+            const noteContentInput = document.getElementById('noteContentInput');
+            const saveNoteBtnText = document.getElementById('saveNoteBtnText');
+            const cancelEditNoteBtn = document.getElementById('cancelEditNoteBtn');
+            const colorSwatches = document.querySelectorAll('.color-swatch');
+
+            function setSelectedNoteColor(color) {
+                selectedNoteColor = color;
+                colorSwatches.forEach(swatch => {
+                    swatch.classList.toggle('selected', swatch.dataset.color === color);
+                });
+            }
+
+            colorSwatches.forEach(swatch => {
+                swatch.addEventListener('click', () => {
+                    setSelectedNoteColor(swatch.dataset.color);
+                });
+            });
+
+            function resetNoteComposer() {
+                editingNoteId = null;
+                noteTitleInput.value = '';
+                noteContentInput.value = '';
+                noteTagSelect.value = 'General';
+                setSelectedNoteColor('#0ea5e9');
+                saveNoteBtnText.textContent = 'Guardar Nota';
+                cancelEditNoteBtn.style.display = 'none';
+            }
+
+            cancelEditNoteBtn.addEventListener('click', () => {
+                resetNoteComposer();
+                showToast('Edición de nota cancelada');
+            });
+
+            function submitNoteForm() {
+                const title = noteTitleInput.value.trim();
+                const content = noteContentInput.value.trim();
+                const tag = noteTagSelect.value;
+
+                if (!title && !content) {
+                    showToast('Escribe un título o contenido para guardar la nota');
+                    noteContentInput.focus();
+                    return;
+                }
+
+                const nowIso = new Date().toISOString();
+
+                if (editingNoteId) {
+                    const idx = notes.findIndex(n => n.id === editingNoteId);
+                    if (idx !== -1) {
+                        notes[idx] = {
+                            ...notes[idx],
+                            title: title || 'Nota sin título',
+                            content: content || '(Sin contenido adicional)',
+                            tag,
+                            color: selectedNoteColor,
+                            updatedAt: nowIso
+                        };
+                        showToast('Nota actualizada correctamente');
+                    }
+                } else {
+                    const newNote = {
+                        id: 'note-' + Date.now(),
+                        title: title || 'Nota rápida',
+                        content: content || '(Sin contenido adicional)',
+                        tag,
+                        color: selectedNoteColor,
+                        pinned: false,
+                        createdAt: nowIso,
+                        updatedAt: nowIso
+                    };
+                    notes.unshift(newNote);
+                    showToast('Nota guardada en la sección Notas');
+                }
+
+                saveNotes();
+                resetNoteComposer();
+                renderSidebar();
+                renderAllSections();
+            }
+
+            noteComposerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitNoteForm();
+            });
+
+            // Atajo Ctrl + Enter / Cmd + Enter en el compositor
+            noteContentInput.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    submitNoteForm();
+                }
+            });
+
+            /* ------------------------------------------------------------------
+               6. NAVEGACIÓN DEL CABECERO, BARRA LATERAL Y FILTROS
+               ------------------------------------------------------------------ */
+            const navPills = document.querySelectorAll('.nav-pill');
+
+            function activateSectionFilter(filterKey, focusNotes = false) {
+                navPills.forEach(p => p.classList.toggle('active', p.dataset.filter === filterKey));
+                activeFilter = filterKey;
+                renderAllSections();
+
+                if (filterKey !== 'all') {
+                    const targetSection = document.getElementById(`section-${filterKey}`);
+                    if (targetSection) {
+                        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                if (focusNotes) {
+                    setTimeout(() => {
+                        noteTitleInput.focus();
+                    }, 300);
+                }
+            }
+
+            navPills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    activateSectionFilter(pill.dataset.filter, false);
+                });
+            });
+
+            document.getElementById('sidebarNotesLink').addEventListener('click', () => {
+                toggleSidebar(true);
+                activateSectionFilter('notes', true);
+            });
+
+            document.getElementById('quickJumpNotesBtn').addEventListener('click', () => {
+                const notesSection = document.getElementById('section-notes');
+                if (activeFilter !== 'all' && activeFilter !== 'notes') {
+                    activateSectionFilter('notes', true);
+                } else if (notesSection) {
+                    notesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    setTimeout(() => noteTitleInput.focus(), 300);
+                }
+            });
+
+            document.getElementById('logoHomeBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                activeFilter = 'all';
+                searchQuery = '';
+                document.getElementById('desktopSearch').value = '';
+                document.getElementById('mobileSearch').value = '';
+                document.getElementById('desktopSearchClear').classList.remove('visible');
+                navPills.forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
+                renderAllSections();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            /* ------------------------------------------------------------------
+               7. BÚSQUEDA EN TIEMPO REAL
+               ------------------------------------------------------------------ */
+            const desktopSearch = document.getElementById('desktopSearch');
+            const mobileSearch = document.getElementById('mobileSearch');
+            const desktopSearchClear = document.getElementById('desktopSearchClear');
+
+            function handleSearchInput(val) {
+                searchQuery = val;
+                desktopSearch.value = val;
+                mobileSearch.value = val;
+                desktopSearchClear.classList.toggle('visible', val.length > 0);
+                renderAllSections();
+            }
+
+            desktopSearch.addEventListener('input', (e) => handleSearchInput(e.target.value));
+            mobileSearch.addEventListener('input', (e) => handleSearchInput(e.target.value));
+
+            desktopSearchClear.addEventListener('click', () => handleSearchInput(''));
+            document.getElementById('clearAllFiltersBtn').addEventListener('click', () => {
+                activeFilter = 'all';
+                navPills.forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
+                handleSearchInput('');
+            });
+
+            /* ------------------------------------------------------------------
+               8. MENÚ LATERAL RESPONSIVO (MÓVIL Y TABLET)
+               ------------------------------------------------------------------ */
+            const sidebar = document.getElementById('sidebar');
+            const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+
+            function toggleSidebar(forceClose = false) {
+                if (forceClose) {
+                    sidebar.classList.remove('open');
+                    sidebarBackdrop.classList.remove('active');
+                } else {
+                    sidebar.classList.toggle('open');
+                    sidebarBackdrop.classList.toggle('active');
+                }
+            }
+
+            sidebarToggle.addEventListener('click', () => toggleSidebar());
+            sidebarBackdrop.addEventListener('click', () => toggleSidebar(true));
+
+            /* ------------------------------------------------------------------
+               9. TEMA CLARO / OSCURO CON PERSISTENCIA
+               ------------------------------------------------------------------ */
+            const themeToggle = document.getElementById('themeToggle');
+            const sunIcon = document.getElementById('themeIconSun');
+            const moonIcon = document.getElementById('themeIconMoon');
+
+            function applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                if (theme === 'dark') {
+                    sunIcon.style.display = 'block';
+                    moonIcon.style.display = 'none';
+                } else {
+                    sunIcon.style.display = 'none';
+                    moonIcon.style.display = 'block';
+                }
+                try {
+                    localStorage.setItem(THEME_KEY, theme);
+                } catch (e) {}
+            }
+
+            const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+            applyTheme(savedTheme);
+
+            themeToggle.addEventListener('click', () => {
+                const current = document.documentElement.getAttribute('data-theme');
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+            });
+
+            /* ------------------------------------------------------------------
+               10. RELOJ DIGITAL EN TIEMPO REAL
+               ------------------------------------------------------------------ */
+            function updateClock() {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const dateStr = now.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+                document.getElementById('clockTime').textContent = timeStr;
+                document.getElementById('clockDate').textContent = dateStr;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            /* ------------------------------------------------------------------
+               11. MODAL AGREGAR ENLACE PERSONALIZADO Y EVENTOS DE TARJETAS
+               ------------------------------------------------------------------ */
+            const modal = document.getElementById('addResourceModal');
+            const form = document.getElementById('addResourceForm');
+
+            document.getElementById('openAddModalBtn').addEventListener('click', () => {
+                modal.classList.add('open');
+                document.getElementById('resTitle').focus();
+            });
+
+            function closeModal() {
+                modal.classList.remove('open');
+                form.reset();
+            }
+
+            document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('resTitle').value.trim();
+                let url = document.getElementById('resUrl').value.trim();
+                const category = document.getElementById('resCategory').value;
+                const desc = document.getElementById('resDesc').value.trim() || 'Acceso directo personalizado guardado en el portal.';
+
+                if (!title || !url) return;
+                if (!/^https?:\/\//i.test(url)) {
+                    url = 'https://' + url;
+                }
+
+                const newItem = {
+                    id: 'custom-' + Date.now(),
+                    title,
+                    category,
+                    tag: 'Personalizado',
+                    icon: 'resource',
+                    url,
+                    desc,
+                    isCustom: true
+                };
+
+                customItems.push(newItem);
+                saveCustomItems();
+                renderSidebar();
+                renderAllSections();
+                closeModal();
+                showToast(`"${title}" agregado al portal`);
+            });
+
+            document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+                if (customItems.length === 0) {
+                    showToast('El portal ya muestra los enlaces predeterminados');
+                    return;
+                }
+                customItems = [];
+                saveCustomItems();
+                renderSidebar();
+                renderAllSections();
+                showToast('Enlaces personalizados restablecidos');
+            });
+
+            // Delegación de eventos globales (Enlaces y Notas)
+            document.addEventListener('click', (e) => {
+                // Copiar URL de enlace
+                const copyBtn = e.target.closest('.copy-url-btn');
+                if (copyBtn) {
+                    const url = copyBtn.dataset.url;
+                    copyToClipboard(url, 'URL copiada al portapapeles');
+                    return;
+                }
+
+                // Eliminar enlace personalizado
+                const delBtn = e.target.closest('.delete-btn');
+                if (delBtn) {
+                    const id = delBtn.dataset.id;
+                    customItems = customItems.filter(item => item.id !== id);
+                    saveCustomItems();
+                    renderSidebar();
+                    renderAllSections();
+                    showToast('Enlace eliminado');
+                    return;
+                }
+
+                // Fijar / desfijar nota
+                const pinNoteBtn = e.target.closest('.pin-note-btn');
+                if (pinNoteBtn) {
+                    const id = pinNoteBtn.dataset.id;
+                    const note = notes.find(n => n.id === id);
+                    if (note) {
+                        note.pinned = !note.pinned;
+                        saveNotes();
+                        renderAllSections();
+                        showToast(note.pinned ? 'Nota fijada en la parte superior' : 'Nota desfijada');
+                    }
+                    return;
+                }
+
+                // Copiar contenido de nota
+                const copyNoteBtn = e.target.closest('.copy-note-btn');
+                if (copyNoteBtn) {
+                    const id = copyNoteBtn.dataset.id;
+                    const note = notes.find(n => n.id === id);
+                    if (note) {
+                        const textToCopy = `${note.title}\n${note.content}`;
+                        copyToClipboard(textToCopy, 'Contenido de la nota copiado');
+                    }
+                    return;
+                }
+
+                // Editar nota
+                const editNoteBtn = e.target.closest('.edit-note-btn');
+                if (editNoteBtn) {
+                    const id = editNoteBtn.dataset.id;
+                    const note = notes.find(n => n.id === id);
+                    if (note) {
+                        editingNoteId = note.id;
+                        noteTitleInput.value = note.title;
+                        noteContentInput.value = note.content === '(Sin contenido adicional)' ? '' : note.content;
+                        noteTagSelect.value = note.tag || 'General';
+                        setSelectedNoteColor(note.color || '#0ea5e9');
+                        saveNoteBtnText.textContent = 'Actualizar Nota';
+                        cancelEditNoteBtn.style.display = 'inline-flex';
+
+                        const notesSection = document.getElementById('section-notes');
+                        notesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        setTimeout(() => noteContentInput.focus(), 250);
+                    }
+                    return;
+                }
+
+                // Eliminar nota
+                const deleteNoteBtn = e.target.closest('.delete-note-btn');
+                if (deleteNoteBtn) {
+                    const id = deleteNoteBtn.dataset.id;
+                    if (editingNoteId === id) {
+                        resetNoteComposer();
+                    }
+                    notes = notes.filter(n => n.id !== id);
+                    saveNotes();
+                    renderSidebar();
+                    renderAllSections();
+                    showToast('Nota eliminada');
+                }
+            });
+
+            function copyToClipboard(text, successMsg = 'Copiado al portapapeles') {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (err) {
+                    showToast('No se pudo copiar al portapapeles');
+                }
+                document.body.removeChild(tempInput);
+            }
+
+            let toastTimer;
+            function showToast(message) {
+                const toast = document.getElementById('toastNotification');
+                document.getElementById('toastMessage').textContent = message;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2800);
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            // Render inicial
+            renderSidebar();
+            renderAllSections();
+        })();
+    </script>
+</body>
+</html>
